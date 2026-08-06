@@ -14,6 +14,40 @@ option(BUILD_ACTUATOR_SRV "Build actuator_srv service"         OFF)
 option(BUILD_TOOLS        "Build tools (can_sim / car_ctl)"    ON)
 option(BUILD_DASHBOARD    "Build Qt5 dashboard"                ON)
 option(BUILD_TESTS        "Build unit tests"                   ON)
+option(BUILD_ASR          "Build offline ASR (Vosk)"           OFF)
+
+# Vosk 离线语音识别：不强制 FetchContent（模型文件大），
+# 手动下载预编译库解压到 third_party/vosk/ 即可
+if(BUILD_ASR)
+    # 按目标架构选库目录，避免交叉编译时误选 x86_64 库
+    if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+        set(VOSK_ARCH_DIR vosk-linux-aarch64-0.3.45)
+    else()
+        set(VOSK_ARCH_DIR vosk-linux-x86_64-0.3.45)
+    endif()
+    # NO_CMAKE_FIND_ROOT_PATH：third_party 在源码树（宿主机文件系统），
+    # 交叉编译时不受 sysroot 查找限制
+    find_path(VOSK_INCLUDE_DIR vosk_api.h
+        PATHS ${CMAKE_SOURCE_DIR}/third_party/vosk
+        PATH_SUFFIXES ${VOSK_ARCH_DIR}
+        NO_CMAKE_FIND_ROOT_PATH
+    )
+    find_library(VOSK_LIBRARY vosk
+        PATHS ${CMAKE_SOURCE_DIR}/third_party/vosk
+        PATH_SUFFIXES ${VOSK_ARCH_DIR}
+        NO_CMAKE_FIND_ROOT_PATH
+    )
+    if(NOT VOSK_INCLUDE_DIR OR NOT VOSK_LIBRARY)
+        message(FATAL_ERROR
+            "BUILD_ASR=ON 但未找到 Vosk。请下载预编译库解压到 third_party/vosk/：\n"
+            "  x86_64: https://github.com/alphacep/vosk-api/releases/download/v0.3.45/vosk-linux-x86_64-0.3.45.zip\n"
+            "  aarch64: https://github.com/alphacep/vosk-api/releases/download/v0.3.45/vosk-linux-aarch64-0.3.45.zip\n"
+            "中文模型（约40MB）解压到 models/：\n"
+            "  https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip"
+        )
+    endif()
+    message(STATUS "Vosk found: ${VOSK_LIBRARY}")
+endif()
 
 # nlohmann/json (car_ai)
 if(BUILD_TOOLS)

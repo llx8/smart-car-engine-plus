@@ -8,6 +8,12 @@
 CAN 模拟器 → vcan0 → car_core → 共享内存 → Qt 仪表盘
                                → Unix socket → actuator_srv
                                → SQLite (DTC 日志)
+
+car_ai（离线优先语音车控）:
+  语音(--asr, Vosk) / 文本(stdin)
+    → IntentParser 本地意图解析 ──命中──→ UDS 执行（断网可用，<10ms）
+              └─ 未命中 → DeepSeek 云端兜底 → UDS 执行
+              → 统一经 car_core SAFETY_BLOCK 安全拦截
 ```
 
 多进程架构，AF_UNIX SOCK_SEQPACKET 通信，高频仪表数据通过共享内存 + eventfd 推送。
@@ -16,9 +22,10 @@ CAN 模拟器 → vcan0 → car_core → 共享内存 → Qt 仪表盘
 
 | 阶段 | 内容 | 状态 |
 |------|------|------|
-| M1 | CAN 驱动 + 基础仪表盘 | 未开始 |
-| M2 | 完整仪表 + DTC 诊断 + AI 语音 | 未开始 |
-| M3 | DTC 完整闭环 + 看门狗 | 未开始 |
+| M1 | CAN 驱动 + 基础仪表盘 | ✅ 已完成 |
+| M2 | 完整仪表 + DTC 诊断 + AI 语音 | ✅ 已完成 |
+| M3 | DTC 完整闭环 + 看门狗 | ✅ 已完成 |
+| M4 | 离线优先语音车控（Vosk ASR + 本地意图解析 + 云端兜底） | ✅ 已完成，见 `docs/plans/m4-offline-voice-control.md` |
 
 ## 构建
 
@@ -39,7 +46,7 @@ CAN 模拟器 → vcan0 → car_core → 共享内存 → Qt 仪表盘
 | 方向 |
 |------|
 | OTA 固件升级 | 模拟 ECU 远程升级——版本检查→差分下载→校验→A/B 分区切换 |
-| 离线语音识别 | 集成 Vosk/Whisper，替换命令行输入，实现车载语音助手 |
+| 麦克风实时 ASR | M4 已支持 wav 语音输入；板端接 ALSA 麦克风实现实时语音（AudioCapture 扩展） |
 | 车云协同 | 车载数据 TLV 编码 → 边缘网关 → MQTT 上云 |
 | CAN 硬件验证 | 用 RK3588 CAN 控制器替代 vcan0，示波器抓波形 |
 | 多屏联动 | 仪表盘（QPainter 自绘）+ 中控大屏（QML 触控）|

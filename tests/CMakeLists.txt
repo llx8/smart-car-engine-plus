@@ -19,3 +19,9 @@ add_test(NAME test_dtc_engine COMMAND test_dtc_engine)
 add_executable(test_seqlock test_seqlock.cpp)
 target_link_libraries(test_seqlock PRIVATE car_common GTest::gtest_main Threads::Threads)
 add_test(NAME test_seqlock COMMAND test_seqlock)
+
+add_executable(test_intent_parser test_intent_parser.cpp
+    ${CMAKE_SOURCE_DIR}/tools/IntentParser.cpp)
+target_include_directories(test_intent_parser PRIVATE ${CMAKE_SOURCE_DIR}/tools)
+target_link_libraries(test_intent_parser PRIVATE car_common GTest::gtest_main)
+add_test(NAME test_intent_parser COMMAND test_intent_parser)
