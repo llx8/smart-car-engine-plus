@@ -1,0 +1,13 @@
+build/
+.cache/
+compile_commands.json
+__pycache__/
+*.o
+*.a
+*.so
+*.rknn
+*.mp4
+.codebuddy/
+.vscode/
+datasets/
+test_images/
