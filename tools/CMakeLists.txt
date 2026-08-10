@@ -6,10 +6,10 @@ target_link_libraries(can_sim PRIVATE car_common Threads::Threads)
 add_executable(car_ctl car_ctl.cpp)
 target_link_libraries(car_ctl PRIVATE car_common)
 
-# ── car_ai: DeepSeek 语音控制 ──
+# ── car_ai: 语音车控（本地意图 + 自建 vLLM 云端兜底） ──
 find_package(CURL QUIET)
 if(CURL_FOUND)
-    add_executable(car_ai car_ai.cpp IntentParser.cpp)
+    add_executable(car_ai car_ai.cpp IntentParser.cpp CloudResponseParser.cpp)
     target_link_libraries(car_ai PRIVATE
         car_common
         ${CURL_LIBRARIES}

@@ -25,3 +25,10 @@ add_executable(test_intent_parser test_intent_parser.cpp
 target_include_directories(test_intent_parser PRIVATE ${CMAKE_SOURCE_DIR}/tools)
 target_link_libraries(test_intent_parser PRIVATE car_common GTest::gtest_main)
 add_test(NAME test_intent_parser COMMAND test_intent_parser)
+
+# 云端 LLM 响应解析 + schema 白名单校验（M5 纵深防御第二道）
+add_executable(test_cloud_response test_cloud_response.cpp
+    ${CMAKE_SOURCE_DIR}/tools/CloudResponseParser.cpp)
+target_include_directories(test_cloud_response PRIVATE ${CMAKE_SOURCE_DIR}/tools)
+target_link_libraries(test_cloud_response PRIVATE car_common nlohmann_json::nlohmann_json GTest::gtest_main)
+add_test(NAME test_cloud_response COMMAND test_cloud_response)
